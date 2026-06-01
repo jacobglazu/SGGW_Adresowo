@@ -20,10 +20,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Build the index before copying the rest of the code
-RUN python build_index.py
+RUN python ./app/build_index.py
 
 # Expose the port the app runs on
 EXPOSE 8000
 # Command to run the application
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--root-path", "/mentor/proxy/8000"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--root-path", "/mentor/proxy/8000"]
 
