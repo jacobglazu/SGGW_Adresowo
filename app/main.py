@@ -4,13 +4,15 @@ from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 
 from fastapi import FastAPI, HTTPException
-from build_index import load_documents_from_csv 
+from build_index import load_documents_from_csv
 from search_engine import SearchRequest, SearchResult, SearchResponse, search_documents, build_retrievers
 from build_index import CHROMA_PATH, COLLECTION_NAME, CSV_PATH
 from langchain_openai import OpenAIEmbeddings, ChatOpenAI
 from langchain_chroma import Chroma
+from openai import OpenAI
 
-
+root_path = os.getenv("PROXY_ROOT_PATH", "")
+app = FastAPI(root_path=root_path)
 
 state: dict = {}
 retrievers: dict = {}
@@ -30,15 +32,19 @@ async def lifespan(app: FastAPI):
             f"Indeks ChromaDB nie istnieje: {CHROMA_PATH}\n"
             "Uruchom najpierw: python build_index.py"
         )
+   
+
 
     embeddings = OpenAIEmbeddings(
         model="text-embedding-nomic-embed-text-v1.5",
         base_url="http://localhost:1234/v1", 
         api_key="lm-studio",
+        max_retries=3,
+        request_timeout=60,
     )
     vectorstore = Chroma(
         collection_name=COLLECTION_NAME,
-        embedding_function=embeddings,
+      #  embedding_function=embeddings,
         persist_directory=CHROMA_PATH,
     )
     docs = load_documents_from_csv(CSV_PATH)

@@ -3,7 +3,9 @@ from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
-from langgraph.prebuilt import create_react_agent
+#from langgraph.prebuilt import create_react_agent
+from langchain.agents import create_agent
+
 
 from build_index import (
     BASE_DIR,
@@ -25,10 +27,13 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 def _init_search_state() -> tuple:
     api_key = os.getenv("OPENAI_API_KEY") or os.getenv("OPENAPI_KEY")
-    embeddings = OpenAIEmbeddings(model="text-embedding-3-small", api_key=api_key)
+    client = OpenAIEmbeddings(model="text-embedding-nomic-embed-text-v1.5", base_url="http://localhost:1234/v1", 
+                                  api_key="lm-studio",
+                                  max_retries=3,
+                                  request_timeout=60,)
     vectorstore = Chroma(
         collection_name=COLLECTION_NAME,
-        embedding_function=embeddings,
+        #embedding_function=embeddings,
         persist_directory=CHROMA_PATH,
     )
     docs = load_documents_from_csv(CSV_PATH)
@@ -54,7 +59,7 @@ async def szukaj_mieszkania(query: str, top_k: int = 3) -> str:
 
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 
-agent = create_react_agent(
+agent = create_agent(
     model=llm,
     tools=[szukaj_mieszkania],
     prompt=(

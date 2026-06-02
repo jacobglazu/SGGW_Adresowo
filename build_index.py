@@ -1,8 +1,9 @@
 import csv
 import os
-from openai import OpenAI
+#from openai import OpenAI
 from dotenv import load_dotenv
-from langchain_chroma import Chroma
+#from langchain_chroma import Chroma
+from langchain_community.vectorstores import Chroma
 from langchain_core.documents import Document
 from langchain_openai import OpenAIEmbeddings
 
@@ -56,7 +57,7 @@ def build(force: bool = False) -> None:
 
     #embeddings = OpenAIEmbeddings(model="text-embedding-nomic-embed-text-v1.5",
      #                             base_url="http://localhost:1234/v1", api_key="lm-studio")
-    client = OpenAI(base_url="http://localhost:1234/v1", api_key="lm-studio", timeout=600)
+    client = OpenAIEmbeddings(base_url="http://localhost:1234/v1", api_key="lm-studio", timeout=600)
 
     print("Ładowanie dokumentów z CSV…")
     docs = load_documents_from_csv(CSV_PATH)

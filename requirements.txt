@@ -6,3 +6,4 @@ langchain-openai
 langchain-community
 langchain-chroma
 rank_bm25
+openai
